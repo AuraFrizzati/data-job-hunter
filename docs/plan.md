@@ -5,7 +5,11 @@
 
 ## Goal Description
 
-Build a **free, cloud-hosted Python pipeline** that runs **once a day** to collect data professional job postings from **NHS Jobs** and **UK Civil Service Jobs**, keeps a **rolling 30-day window** of postings, exposes them via a **remote MCP server** (for Gemini app and future AI clients), and optionally sends a **weekly email digest** summarizing available roles.
+Build a **free, cloud-hosted Python pipeline** that runs **once a day** to collect data professional job postings from **NHS Jobs** and **UK Civil Service Jobs**, stores a **rolling 30-day window** in **Supabase (PostgreSQL)**, exposes them via:
+
+1. A **filterable web app interface** (keywords, pay/salary, job title, grade/band, location, source, closing date),
+2. A **remote MCP server** (for Gemini app and future AI clients), and
+3. An optional **weekly email digest** summarizing available roles.
 
 ---
 
@@ -24,7 +28,11 @@ flowchart LR
     end
 
     subgraph DB["Storage (30-Day Rolling)"]
-        Supa["Supabase PostgreSQL\n(Free Tier)"]
+        Supa["Supabase PostgreSQL\n(Free Tier + RLS + FTS)"]
+    end
+
+    subgraph Web["Web App Interface"]
+        UI["Static Web App\n(Vite + React + Tailwind)\nGitHub Pages / Vercel"]
     end
 
     subgraph MCP["Remote MCP Server"]
@@ -32,6 +40,7 @@ flowchart LR
     end
 
     subgraph Consumers["User & AI Clients"]
+        Browser["Browser\n(Filter, Search & Browse)"]
         Gemini["Gemini App\n(Custom MCP Connector)"]
         Other["Other MCP Clients\n(Gemini CLI, Claude, etc.)"]
         Email["Email Inbox\n(Resend / Gmail SMTP)"]
@@ -42,6 +51,8 @@ flowchart LR
     Scraper -->|"Upsert + prune >30d"| Supa
     Digest -->|"Query last 7d / closing soon"| Supa
     Digest --> Email
+    UI -->|"Public anon key\n(RLS SELECT-only)"| Supa
+    Browser --> UI
     Server -->|"Read-only queries"| Supa
     Gemini --> Server
     Other --> Server
@@ -49,27 +60,31 @@ flowchart LR
 
 ---
 
-## Storage Evaluation: Is Supabase the Best Solution?
+## Storage Evaluation: Supabase (Confirmed)
 
-For two UK public-sector job boards filtered to data roles over a 30-day rolling window, total data volume is small (typically **200–2,000 rows, < 10 MB**). The choice comes down to **decoupling the daily scraper from the MCP server** and **zero-maintenance cost**.
+For two UK public-sector job boards filtered to data roles over a 30-day rolling window, total data volume is small (typically **200–2,000 rows, < 10 MB**). **Supabase (PostgreSQL)** is confirmed as the storage layer because it cleanly serves the daily scraper, the remote MCP server, and the browser-based web app (via its built-in REST API + Row Level Security).
 
 | Option | Cost | Pros | Cons | Verdict |
 | :--- | :--- | :--- | :--- | :--- |
-| **Supabase (PostgreSQL)** | Free (500 MB DB) | Real SQL + indexing + full-text search; clean decoupling between GitHub Actions writer and MCP reader; easy 30-day cleanup query; built-in dashboard & REST API; familiar Postgres ecosystem. | Free projects pause after 7 days of low activity (mitigated by the daily cron job writing every day). | **Recommended** |
-| **Neon (Serverless Postgres)** | Free (0.5 GB) | Instant auto-wake from sleep (no manual dashboard unpause needed); Postgres compatible. | Slightly lower name recognition than Supabase; branching features unnecessary here. | **Strong alternative** |
-| **GitHub Repo (JSON / SQLite)** | Free | Zero external accounts or DB secrets; versioned history in git. | Noisy daily git commits; awkward for an always-on remote MCP server to read without redeploying or calling GitHub API; no concurrent write safety. | Good only if skipping remote MCP |
-| **Turso (Hosted SQLite / libSQL)** | Free | Edge-hosted SQLite over HTTP; no 7-day pause; lightweight. | Less common tooling than Postgres; extra vendor to learn. | Viable alternative |
+| **Supabase (PostgreSQL)** | Free (500 MB DB) | Real SQL + indexing + full-text search; built-in REST API & Row Level Security (RLS) for direct browser queries from the web app; clean decoupling between GitHub Actions writer and MCP reader; easy 30-day cleanup query. | Free projects pause after 7 days of low activity (mitigated by the daily cron job writing every day). | **Selected** |
+| **Neon (Serverless Postgres)** | Free (0.5 GB) | Instant auto-wake from sleep; Postgres compatible. | No built-in REST/RLS client API for a static frontend (would require an extra backend API layer). | Alternative |
+| **GitHub Repo (JSON / SQLite)** | Free | Zero external accounts or DB secrets. | Noisy daily git commits; awkward for an always-on remote MCP server or dynamic querying. | Not chosen |
+| **Turso (Hosted SQLite / libSQL)** | Free | Edge-hosted SQLite over HTTP; no 7-day pause. | Less common tooling than Postgres; extra vendor to learn. | Not chosen |
 
 > [!NOTE]
-> **Why Supabase still fits well:** Your daily GitHub Actions job writes to the database every 24 hours, which keeps a Supabase Free Tier project active past the 7-day inactivity rule. To be extra safe against pauses (e.g., if a scraper breaks silently for a week), the daily workflow should report failures via GitHub Actions email notifications and include a simple health/heartbeat check.
+> **Keeping Supabase Free Tier active:** Your daily GitHub Actions job writes to the database every 24 hours, which keeps a Supabase Free Tier project active past the 7-day inactivity rule. To be extra safe against pauses (e.g., if a scraper breaks silently for a week), the daily workflow should report failures via GitHub Actions email notifications and include a simple health/heartbeat check.
 
 ---
 
 ## User Review Required
 
 > [!IMPORTANT]
-> **Before implementation begins, please confirm:**
-> 1. **Database choice:** Proceed with **Supabase (PostgreSQL)** (or prefer **Neon** to avoid any 7-day pause risk)?
+> **Decisions confirmed:**
+> - **Database:** **Supabase (PostgreSQL)** free tier, with RLS enabled for safe read-only web app access.
+> - **Web App:** Include a filterable job browser UI in the plan.
+>
+> **Remaining decisions before implementation begins:**
+> 1. **Web app stack & host:** Prefer **Vite + React + Tailwind on GitHub Pages** (free, zero extra accounts, instant load, uses `@supabase/supabase-js` directly), **Vercel / Cloudflare Pages**, or **Streamlit Community Cloud** (100% Python, simpler to edit, sleeps when idle)?
 > 2. **MCP hosting:** Prefer **FastMCP Gateway** (free personal tier, built-in OAuth, zero Docker/GCP billing setup) or **Google Cloud Run** (generous free tier, requires a GCP billing account attached)?
 > 3. **Gemini app custom MCP support:** Custom remote MCP connectors in the Gemini web app (`Customize → Connectors` / `Settings → Connected Apps`) require an HTTPS Streamable HTTP server (usually with OAuth). Availability can vary by account tier and region. Confirm whether you want to target Gemini web app directly, Gemini CLI, or both.
 > 4. **Target keywords & filters:** Confirm the exact data role keywords, locations (UK-wide vs remote/hybrid/specific cities), and salary/grade/band filters to narrow the scrape.
@@ -97,12 +112,13 @@ data-job-hunter/
 ├── .github/
 │   └── workflows/
 │       ├── daily_scrape.yml       # Scheduled daily at 07:00 UTC
+│       ├── deploy_web.yml         # Build & deploy static web app to GitHub Pages
 │       └── weekly_digest.yml      # Optional: Scheduled Mon 08:00 UTC
 ├── config/
 │   └── search_profiles.yaml       # Keywords, locations, bands/grades, retention days
 ├── db/
 │   └── migrations/
-│       └── 001_init.sql           # Postgres schema + indexes + RLS notes
+│       └── 001_init.sql           # Postgres schema, FTS index, RLS read-only policy
 ├── src/
 │   └── job_hunter/
 │       ├── __init__.py
@@ -118,6 +134,20 @@ data-job-hunter/
 │       ├── digest.py              # Optional weekly HTML/text email builder + sender
 │       ├── cli.py                 # Entrypoint: scrape, prune, digest
 │       └── mcp_server.py          # FastMCP server (Streamable HTTP + stdio)
+├── web/                           # Filterable job browser web app
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.ts
+│   └── src/
+│       ├── main.tsx
+│       ├── App.tsx                # Layout, filter sidebar, results grid
+│       ├── lib/supabase.ts        # Supabase client (anon key, SELECT-only)
+│       ├── types/job.ts           # TypeScript Job type matching DB schema
+│       └── components/
+│           ├── FilterBar.tsx      # Search, source, salary, band, location, date filters
+│           ├── JobCard.tsx        # Summary card with badges & closing countdown
+│           ├── JobDetailDrawer.tsx# Full description & direct Apply link
+│           └── StatsHeader.tsx    # Active count, new today, closing soon
 ├── tests/
 │   ├── fixtures/                  # Saved HTML snapshots for offline parser tests
 │   ├── test_nhs_parser.py
@@ -125,7 +155,7 @@ data-job-hunter/
 │   ├── test_filter.py
 │   └── test_storage.py
 ├── pyproject.toml                 # Dependencies (uv/pip), ruff, pytest config
-└── README.md                      # Setup guide (Supabase, GitHub Secrets, MCP)
+└── README.md                      # Setup guide (Supabase, GitHub Secrets, Web App, MCP)
 ```
 
 ---
