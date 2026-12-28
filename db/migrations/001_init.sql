@@ -56,9 +56,12 @@ CREATE TABLE IF NOT EXISTS scrape_runs (
 
 CREATE INDEX IF NOT EXISTS idx_scrape_runs_started_at ON scrape_runs (started_at DESC);
 
--- Row Level Security (RLS) for safe browser reads via the public Supabase anon key.
+-- Row Level Security (RLS) for safe browser reads via the public Supabase publishable key.
 ALTER TABLE jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE scrape_runs ENABLE ROW LEVEL SECURITY;
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON TABLE jobs TO anon, authenticated;
 
 DROP POLICY IF EXISTS "Public read access for jobs" ON jobs;
 CREATE POLICY "Public read access for jobs"
@@ -68,7 +71,7 @@ CREATE POLICY "Public read access for jobs"
     USING (true);
 
 -- Keep scrape_runs locked down (no public SELECT policy) so raw scraper error logs
--- are not exposed via the public anon key.
+-- are not exposed via the public publishable key.
 DROP POLICY IF EXISTS "Public read access for scrape_runs" ON scrape_runs;
 
 -- Note: INSERT / UPDATE / DELETE are intentionally NOT granted to anon/authenticated.
