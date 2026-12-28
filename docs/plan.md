@@ -147,7 +147,7 @@ data-job-hunter/
    - `npm --prefix web run build`
 2. **Manual cloud setup (see `README.md`):**
    - Run `db/migrations/001_init.sql` in Supabase SQL Editor.
-   - Add GitHub Secrets (`DATABASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, email secrets).
+   - Add GitHub Secrets (`DATABASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, email secrets).
    - Enable GitHub Pages (Source: **GitHub Actions**).
    - Run `daily_scrape.yml` via `workflow_dispatch`.
    - Deploy `src/job_hunter/mcp_server.py` to **FastMCP Gateway** and add the HTTPS `/mcp` URL as a custom connected app in the Gemini web app.

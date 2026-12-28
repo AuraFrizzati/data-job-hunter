@@ -175,7 +175,7 @@ export default function App() {
             <p>
               <strong>Preview mode:</strong> Showing sample postings because{" "}
               <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">VITE_SUPABASE_URL</code> and{" "}
-              <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">VITE_SUPABASE_ANON_KEY</code>{" "}
+              <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">VITE_SUPABASE_PUBLISHABLE_KEY</code>{" "}
               are not configured yet.
             </p>
           </div>

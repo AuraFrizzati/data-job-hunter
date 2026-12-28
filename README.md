@@ -37,7 +37,7 @@ npm install
 npm run dev
 ```
 
-To connect the web app to your Supabase database locally, copy `web/.env.example` to `web/.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+To connect the web app to your Supabase database locally, copy `web/.env.example` to `web/.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
 ---
 
@@ -49,7 +49,7 @@ To connect the web app to your Supabase database locally, copy `web/.env.example
 3. Copy:
    - **Transaction/Session Pooler connection string** (IPv4-compatible for GitHub Actions) → `DATABASE_URL`
    - **Project URL** → `VITE_SUPABASE_URL`
-   - **Anon (public) API key** → `VITE_SUPABASE_ANON_KEY`
+   - **Publishable API key** (`sb_publishable_...`) → `VITE_SUPABASE_PUBLISHABLE_KEY`
 
 ### 2. Configure GitHub Repository Secrets
 In **Settings → Secrets and variables → Actions**, add:
@@ -58,7 +58,7 @@ In **Settings → Secrets and variables → Actions**, add:
 | :--- | :--- | :--- |
 | `DATABASE_URL` | Daily scraper & weekly digest | Supabase pooler URI (`*.pooler.supabase.com`) |
 | `VITE_SUPABASE_URL` | Web app (GitHub Pages) | `https://<ref>.supabase.co` |
-| `VITE_SUPABASE_ANON_KEY` | Web app (GitHub Pages) | Public anon key (protected by RLS `SELECT`-only) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Web app (GitHub Pages) | Public publishable key (`sb_publishable_...`, protected by RLS `SELECT`-only) |
 | `DIGEST_TO_EMAIL` | Weekly email digest | Your email address |
 | `RESEND_API_KEY` | Weekly email digest (option A) | Free tier at [resend.com](https://resend.com) (100 emails/day) |
 | `DIGEST_FROM_EMAIL` | Weekly email digest (optional) | Defaults to `Data Job Hunter <onboarding@resend.dev>` |
