@@ -105,13 +105,17 @@ class JobRepository:
         since_days: int = 1,
         source: str | None = None,
         limit: int = 20,
+        include_closed: bool = False,
     ) -> list[dict[str, Any]]:
         cutoff = datetime.now(UTC) - timedelta(days=since_days)
         params: list[Any] = [cutoff]
-        where = "WHERE first_seen_at >= %s"
+        clauses = ["first_seen_at >= %s"]
+        if not include_closed:
+            clauses.append("(closing_at IS NULL OR closing_at >= NOW())")
         if source:
-            where += " AND source = %s"
+            clauses.append("source = %s")
             params.append(source)
+        where = f"WHERE {' AND '.join(clauses)}"
         params.append(limit)
         query = f"""
             SELECT source, external_id, title, employer, location, salary_text,
@@ -149,10 +153,13 @@ class JobRepository:
         min_salary: int | None = None,
         location: str | None = None,
         limit: int = 20,
+        include_closed: bool = False,
     ) -> list[dict[str, Any]]:
         clauses: list[str] = []
         params: list[Any] = []
 
+        if not include_closed:
+            clauses.append("(closing_at IS NULL OR closing_at >= NOW())")
         if query:
             clauses.append("search_vector @@ plainto_tsquery('english', %s)")
             params.append(query)
@@ -198,25 +205,32 @@ class JobRepository:
             )
             return cur.fetchone()
 
-    def get_summary(self, days: int = 1) -> dict[str, Any]:
+    def get_summary(self, days: int = 1, include_closed: bool = False) -> dict[str, Any]:
         cutoff = datetime.now(UTC) - timedelta(days=days)
+        active_clause = "" if include_closed else "WHERE (closing_at IS NULL OR closing_at >= NOW())"
+        employer_clause = (
+            "WHERE employer IS NOT NULL"
+            if include_closed
+            else "WHERE employer IS NOT NULL AND (closing_at IS NULL OR closing_at >= NOW())"
+        )
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
-                """
+                f"""
                 SELECT source,
                        COUNT(*) AS total_active,
                        COUNT(*) FILTER (WHERE first_seen_at >= %s) AS new_recently
                 FROM jobs
+                {active_clause}
                 GROUP BY source
                 """,
                 (cutoff,),
             )
             by_source = list(cur.fetchall())
             cur.execute(
-                """
+                f"""
                 SELECT employer, COUNT(*) AS count
                 FROM jobs
-                WHERE employer IS NOT NULL
+                {employer_clause}
                 GROUP BY employer
                 ORDER BY count DESC
                 LIMIT 5

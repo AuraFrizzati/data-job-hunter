@@ -149,15 +149,26 @@ export function FilterBar({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-        <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600">
-          <input
-            type="checkbox"
-            checked={filters.includeUndisclosed}
-            onChange={(e) => update("includeUndisclosed", e.target.checked)}
-            className="rounded border-slate-300 accent-sky-600"
-          />
-          Include roles without listed salary
-        </label>
+        <div className="flex flex-wrap items-center gap-4">
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+            <input
+              type="checkbox"
+              checked={filters.includeUndisclosed}
+              onChange={(e) => update("includeUndisclosed", e.target.checked)}
+              className="rounded border-slate-300 accent-sky-600"
+            />
+            Include roles without listed salary
+          </label>
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+            <input
+              type="checkbox"
+              checked={filters.includeClosed}
+              onChange={(e) => update("includeClosed", e.target.checked)}
+              className="rounded border-slate-300 accent-sky-600"
+            />
+            Show closed roles
+          </label>
+        </div>
         <button
           type="button"
           onClick={onReset}

@@ -13,6 +13,7 @@ const INITIAL_FILTERS: FilterState = {
   source: "all",
   minSalary: 0,
   includeUndisclosed: true,
+  includeClosed: false,
   grade: "",
   location: "",
   roleTag: "",
@@ -74,6 +75,9 @@ export default function App() {
     const dayMs = 24 * 60 * 60 * 1000;
 
     const list = jobs.filter((job) => {
+      if (!filters.includeClosed && job.closing_at && new Date(job.closing_at).getTime() < now) {
+        return false;
+      }
       if (filters.source !== "all" && job.source !== filters.source) return false;
       if (filters.grade && job.grade_or_band !== filters.grade) return false;
       if (filters.roleTag && !(job.matched_terms || []).includes(filters.roleTag)) return false;

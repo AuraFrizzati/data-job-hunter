@@ -67,12 +67,9 @@ CREATE POLICY "Public read access for jobs"
     TO anon, authenticated
     USING (true);
 
+-- Keep scrape_runs locked down (no public SELECT policy) so raw scraper error logs
+-- are not exposed via the public anon key.
 DROP POLICY IF EXISTS "Public read access for scrape_runs" ON scrape_runs;
-CREATE POLICY "Public read access for scrape_runs"
-    ON scrape_runs
-    FOR SELECT
-    TO anon, authenticated
-    USING (true);
 
 -- Note: INSERT / UPDATE / DELETE are intentionally NOT granted to anon/authenticated.
 -- The daily scraper connects via DATABASE_URL (postgres/service role) to write and prune rows.

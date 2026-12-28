@@ -30,6 +30,7 @@ export interface FilterState {
   source: "all" | JobSource;
   minSalary: number;
   includeUndisclosed: boolean;
+  includeClosed: boolean;
   grade: string;
   location: string;
   roleTag: string;

@@ -35,9 +35,9 @@ def _repo() -> JobRepository:
 
 
 @mcp.tool()
-def get_daily_summary(days: int = 1) -> dict[str, Any]:
+def get_daily_summary(days: int = 1, include_closed: bool = False) -> dict[str, Any]:
     """Return counts of active and newly found jobs by source, top employers, and roles closing soon."""
-    return _serialize(_repo().get_summary(days=max(1, min(days, 30))))
+    return _serialize(_repo().get_summary(days=max(1, min(days, 30)), include_closed=include_closed))
 
 
 @mcp.tool()
@@ -45,6 +45,7 @@ def list_new_jobs(
     since_days: int = 1,
     source: str | None = None,
     limit: int = 20,
+    include_closed: bool = False,
 ) -> list[dict[str, Any]]:
     """List jobs first discovered within the last `since_days` days."""
     return _serialize(
@@ -52,6 +53,7 @@ def list_new_jobs(
             since_days=max(1, min(since_days, 30)),
             source=source,
             limit=max(1, min(limit, 50)),
+            include_closed=include_closed,
         )
     )
 
@@ -63,6 +65,7 @@ def search_jobs(
     min_salary: int | None = None,
     location: str | None = None,
     limit: int = 20,
+    include_closed: bool = False,
 ) -> list[dict[str, Any]]:
     """Search active jobs by keyword, source ('nhs_jobs' or 'civil_service'), minimum salary, or location."""
     return _serialize(
@@ -72,6 +75,7 @@ def search_jobs(
             min_salary=min_salary,
             location=location,
             limit=max(1, min(limit, 50)),
+            include_closed=include_closed,
         )
     )
 
