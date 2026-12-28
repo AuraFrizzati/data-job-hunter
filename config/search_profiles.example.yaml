@@ -44,14 +44,13 @@ location:
     - "Llantrisant"
     - "Swansea"
     - "Bristol"
-  # Terms indicating remote/hybrid flexibility.
+  # Terms indicating fully remote/home-based roles (bypass city filter).
+  # Hybrid roles are only kept when located in base_city / nearby_locations.
   flexible_terms:
-    - "hybrid"
     - "remote"
     - "home based"
     - "home-based"
     - "homeworking"
-    - "flexible"
 
 # Pay & grade/band filters.
 # NHS Wales Band 7 (AfC(W) 02/2026): £50,129 – £57,365

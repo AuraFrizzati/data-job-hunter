@@ -21,12 +21,10 @@ class LocationConfig(BaseModel):
     nearby_locations: list[str] = Field(default_factory=list)
     flexible_terms: list[str] = Field(
         default_factory=lambda: [
-            "hybrid",
             "remote",
             "home based",
             "home-based",
             "homeworking",
-            "flexible",
         ]
     )
 

@@ -41,7 +41,12 @@ def is_excluded_title(job: JobPosting, profile: SearchProfile) -> bool:
 
 
 def matches_location(job: JobPosting, profile: SearchProfile) -> bool:
-    """Check if job is within Cardiff radius (nearby_locations) or hybrid/remote."""
+    """Check if job is within Cardiff radius (nearby_locations) or fully remote.
+
+    Hybrid and "flexible working" roles only pass when also located in
+    `base_city` or `nearby_locations`, so distant office roles (e.g. London
+    hybrid) are excluded.
+    """
     loc_cfg = profile.location
     if not loc_cfg.nearby_locations and not loc_cfg.include_hybrid and not loc_cfg.include_remote:
         return True
@@ -51,18 +56,29 @@ def matches_location(job: JobPosting, profile: SearchProfile) -> bool:
     )
     location_text = job.location or ""
 
-    if loc_cfg.include_hybrid or loc_cfg.include_remote:
-        if any(_contains_term(combined, term) for term in loc_cfg.flexible_terms):
-            return True
+    # Only truly remote / home-based terms bypass the location check.
+    remote_terms = [
+        t for t in loc_cfg.flexible_terms if t.strip().lower() not in {"hybrid", "flexible"}
+    ]
+    if loc_cfg.include_remote and any(_contains_term(combined, term) for term in remote_terms):
+        return True
 
+    is_nearby = False
     if location_text:
         if _contains_term(location_text, loc_cfg.base_city):
-            return True
-        for nearby in loc_cfg.nearby_locations:
-            if _matches_postcode_prefix(location_text, nearby):
-                return True
+            is_nearby = True
+        elif any(
+            _matches_postcode_prefix(location_text, nearby) for nearby in loc_cfg.nearby_locations
+        ):
+            is_nearby = True
 
-    return False
+    if not is_nearby:
+        return False
+
+    if not loc_cfg.include_hybrid and _contains_term(combined, "hybrid"):
+        return False
+
+    return True
 
 
 def matches_salary_or_grade(job: JobPosting, profile: SearchProfile) -> bool:
