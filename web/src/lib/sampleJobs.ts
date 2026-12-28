@@ -1,0 +1,73 @@
+import type { Job } from "../types/job";
+
+const now = Date.now();
+const day = 24 * 60 * 60 * 1000;
+
+export const SAMPLE_JOBS: Job[] = [
+  {
+    id: 1,
+    source: "nhs_jobs",
+    external_id: "sample-nhs-001",
+    url: "https://www.jobs.nhs.uk/candidate/search",
+    title: "Principal Bioinformatician (Genomics)",
+    employer: "Public Health Wales NHS Trust",
+    location: "Cardiff CF10 4BZ (Hybrid)",
+    salary_text: "£50,129 to £57,365 a year",
+    salary_min: 50129,
+    salary_max: 57365,
+    grade_or_band: "Band 7",
+    contract_type: "Permanent",
+    working_pattern: "Full-time, Hybrid",
+    description:
+      "Lead pathogen genomics pipelines using Python, Nextflow, and cloud infrastructure for Wales-wide public health surveillance.",
+    matched_terms: ["bioinformatician", "genomics"],
+    posted_at: new Date(now - 1 * day).toISOString(),
+    closing_at: new Date(now + 10 * day).toISOString(),
+    first_seen_at: new Date(now - 0.5 * day).toISOString(),
+    last_seen_at: new Date(now).toISOString(),
+  },
+  {
+    id: 2,
+    source: "civil_service",
+    external_id: "sample-cs-002",
+    url: "https://www.civilservicejobs.service.gov.uk/",
+    title: "Lead Data Engineer",
+    employer: "Office for National Statistics",
+    location: "Newport NP10 8XG / Hybrid",
+    salary_text: "£58,500 - £65,200",
+    salary_min: 58500,
+    salary_max: 65200,
+    grade_or_band: "Grade 7",
+    contract_type: "Permanent",
+    working_pattern: "Full-time, Flexible working",
+    description:
+      "Architect scalable Python and SQL data pipelines on GCP supporting national economic statistics.",
+    matched_terms: ["data engineer"],
+    posted_at: new Date(now - 3 * day).toISOString(),
+    closing_at: new Date(now + 4 * day).toISOString(),
+    first_seen_at: new Date(now - 3 * day).toISOString(),
+    last_seen_at: new Date(now).toISOString(),
+  },
+  {
+    id: 3,
+    source: "civil_service",
+    external_id: "sample-cs-003",
+    url: "https://www.civilservicejobs.service.gov.uk/",
+    title: "Senior Data Scientist",
+    employer: "Welsh Government",
+    location: "Cardiff (Hybrid)",
+    salary_text: "£46,200 - £52,900",
+    salary_min: 46200,
+    salary_max: 52900,
+    grade_or_band: "SEO",
+    contract_type: "Permanent",
+    working_pattern: "Full-time, Hybrid",
+    description:
+      "Develop reproducible analytical pipelines, statistical models, and machine learning solutions to inform public policy.",
+    matched_terms: ["data scientist", "machine learning"],
+    posted_at: new Date(now - 5 * day).toISOString(),
+    closing_at: new Date(now + 12 * day).toISOString(),
+    first_seen_at: new Date(now - 5 * day).toISOString(),
+    last_seen_at: new Date(now).toISOString(),
+  },
+];

@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/FilterBar.tsx","./src/components/JobCard.tsx","./src/components/JobDetailDrawer.tsx","./src/components/StatsHeader.tsx","./src/lib/sampleJobs.ts","./src/lib/supabase.ts","./src/types/job.ts"],"version":"5.9.3"}

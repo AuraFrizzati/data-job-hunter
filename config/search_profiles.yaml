@@ -1,0 +1,99 @@
+# Active search profile for Cardiff-based Data Professional roles
+# NHS Wales Band 7 (2026/27): £50,129 – £57,365
+# Civil Service approximate equivalents: SEO (upper range / DDaT) & Grade 7 / Grade 6
+
+retention_days: 30
+
+keywords:
+  - "data analyst"
+  - "data scientist"
+  - "data engineer"
+  - "bioinformatician"
+  - "bioinformatics"
+  - "genomics"
+  - "analytics engineer"
+  - "information analyst"
+  - "business intelligence"
+  - "machine learning"
+
+exclude_title_terms:
+  - "clinical coder"
+  - "receptionist"
+  - "administrative assistant"
+  - "apprentice"
+
+location:
+  base_city: "Cardiff"
+  radius_miles: 25
+  include_hybrid: true
+  include_remote: true
+  nearby_locations:
+    - "Cardiff"
+    - "CF"
+    - "Newport"
+    - "NP"
+    - "Bridgend"
+    - "Pontypridd"
+    - "Barry"
+    - "Caerphilly"
+    - "Penarth"
+    - "Cowbridge"
+    - "Cwmbran"
+    - "Llantrisant"
+    - "Swansea"
+    - "Bristol"
+  flexible_terms:
+    - "hybrid"
+    - "remote"
+    - "home based"
+    - "home-based"
+    - "homeworking"
+    - "flexible"
+
+salary:
+  min_annual_gbp: 50000
+  include_undisclosed: true
+  nhs_bands:
+    - "Band 7"
+    - "Band 8a"
+    - "Band 8b"
+    - "Band 8c"
+    - "Band 8d"
+    - "Band 9"
+  civil_service_grades:
+    - "SEO"
+    - "Senior Executive Officer"
+    - "Grade 7"
+    - "G7"
+    - "Grade 6"
+    - "G6"
+
+sources:
+  nhs_jobs:
+    enabled: true
+    max_pages_per_keyword: 3
+    search_keywords:
+      - "data analyst"
+      - "data scientist"
+      - "data engineer"
+      - "bioinformatician"
+      - "information analyst"
+  civil_service:
+    enabled: true
+    max_pages_per_keyword: 3
+    search_keywords:
+      - "data analyst"
+      - "data scientist"
+      - "data engineer"
+      - "bioinformatician"
+
+http:
+  delay_seconds: 1.5
+  timeout_seconds: 25
+  user_agent: "data-job-hunter/0.1 (+https://github.com/AuraFrizzati/data-job-hunter)"
+
+digest:
+  enabled: true
+  lookback_days: 7
+  closing_soon_days: 7
+  max_jobs: 30
