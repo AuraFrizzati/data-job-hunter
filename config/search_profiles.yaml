@@ -50,7 +50,7 @@ location:
     - "homeworking"
 
 salary:
-  min_annual_gbp: 50000
+  min_annual_gbp: 35000
   include_undisclosed: true
   nhs_bands:
     - "Band 7"
