@@ -147,7 +147,6 @@ class NHSJobsScraper:
                     params: dict[str, str | int] = {
                         "keyword": keyword,
                         "language": "en",
-                        "sort": "publicationDateDesc",
                         "page": page,
                     }
                     logger.info("Fetching NHS Jobs keyword=%r page=%d", keyword, page)
