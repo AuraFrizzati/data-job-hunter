@@ -42,6 +42,7 @@ location:
     - "Llantrisant"
     - "Swansea"
     - "Bristol"
+    - "Merthyr Tydfil"
   flexible_terms:
     - "remote"
     - "home based"
